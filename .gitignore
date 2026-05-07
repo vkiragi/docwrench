@@ -33,8 +33,10 @@ yarn-error.log*
 # env files — only ignore *.local variants so .env.local.example can ship
 .env*.local
 
-# claude code per-user permissions
+# claude code per-user permissions and project instructions
 .claude/settings.local.json
+CLAUDE.md
+AGENTS.md
 
 # vercel
 .vercel
