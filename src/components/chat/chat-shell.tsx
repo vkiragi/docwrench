@@ -8,12 +8,28 @@ import { UserMessage } from "./user-message";
 import { InputBar } from "./input-bar";
 import { EmptyState } from "./empty-state";
 
+type AnyPart = {
+  type: string;
+  text?: string;
+  state?: string;
+  input?: { query?: string };
+  output?: unknown;
+  errorText?: string;
+};
+
 function extractText(message: { parts: unknown }): string {
-  const parts = message.parts as Array<{ type: string; text?: string }>;
+  const parts = message.parts as AnyPart[];
   return parts
     .filter((p) => p && p.type === "text" && typeof p.text === "string")
     .map((p) => p.text!)
     .join("");
+}
+
+// Pulls all `tool-search_web` invocations out of a message in stream order so
+// AssistantMessage can render a card per call above the final text.
+function extractToolParts(message: { parts: unknown }): AnyPart[] {
+  const parts = message.parts as AnyPart[];
+  return parts.filter((p) => p && p.type === "tool-search_web");
 }
 
 export function ChatShell() {
@@ -67,6 +83,7 @@ export function ChatShell() {
           <div className="max-w-3xl mx-auto px-3 sm:px-5 pt-6 pb-8 space-y-7">
             {messages.map((m, i) => {
               const text = extractText(m);
+              const toolParts = extractToolParts(m);
               const isLast = i === messages.length - 1;
               const live =
                 isLast &&
@@ -77,7 +94,11 @@ export function ChatShell() {
                   {m.role === "user" ? (
                     <UserMessage text={text} />
                   ) : (
-                    <AssistantMessage text={text} streaming={live} />
+                    <AssistantMessage
+                      text={text}
+                      toolParts={toolParts}
+                      streaming={live}
+                    />
                   )}
                 </div>
               );

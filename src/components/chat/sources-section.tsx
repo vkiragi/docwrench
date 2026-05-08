@@ -10,6 +10,7 @@ const TYPE_HUE: Record<string, { dot: string; label: string }> = {
   "owner-reported": { dot: "bg-[oklch(0.84_0.17_78)]", label: "OWNER" },
   community: { dot: "bg-[oklch(0.84_0.17_78)]", label: "COMMUNITY" },
   conflicting: { dot: "bg-[oklch(0.7_0.19_22)]", label: "CONFLICT" },
+  web: { dot: "bg-[oklch(0.7_0.16_165)]", label: "WEB" },
   unknown: { dot: "bg-zinc-500", label: "UNKNOWN" },
 };
 

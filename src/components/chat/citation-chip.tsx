@@ -9,6 +9,7 @@ const TYPE_HUE: Record<string, string> = {
   "owner-reported": "text-[oklch(0.9_0.1_78)] hover:bg-[oklch(0.84_0.17_78/0.18)]",
   community: "text-[oklch(0.9_0.1_78)] hover:bg-[oklch(0.84_0.17_78/0.18)]",
   conflicting: "text-[oklch(0.88_0.13_22)] hover:bg-[oklch(0.7_0.19_22/0.18)]",
+  web: "text-[oklch(0.85_0.12_165)] hover:bg-[oklch(0.7_0.16_165/0.18)]",
   unknown: "text-zinc-400 hover:bg-zinc-500/14",
 };
 

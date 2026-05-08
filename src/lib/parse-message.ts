@@ -34,7 +34,13 @@ const SOURCES_BLOCK_RE = /\*\*Sources\*\*\s*\n([\s\S]*)$/;
 const SOURCE_LINE_RE =
   /^\s*\[(\d+)\]\s*(?:\(([^)]+)\)\s*)?(.*?)(?:\s+[—-]\s+(https?:\/\/\S+))?\s*$/;
 
-export function parseAssistantMessage(raw: string): ParsedAssistant {
+export function parseAssistantMessage(rawInput: string): ParsedAssistant {
+  // Normalize: some models (gpt-oss in particular) emit full-width CJK
+  // brackets 【N】 instead of ASCII [N]. Treat both as the same marker so
+  // citation chips, source matching, and the body/sources split all work
+  // regardless of which form the model chose.
+  const raw = rawInput.replace(/【(\d+)】/g, '[$1]');
+
   const cm = raw.match(CONFIDENCE_RE);
   const confidence = cm ? (normalizeConfidence(cm[1]) as Confidence | null) : null;
 

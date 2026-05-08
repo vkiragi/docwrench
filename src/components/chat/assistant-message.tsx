@@ -5,7 +5,16 @@ import { Wrench } from "lucide-react";
 import { ConfidencePill } from "./confidence-pill";
 import { MarkdownBody } from "./markdown-body";
 import { SourcesSection } from "./sources-section";
+import { SearchWebCard } from "./tool-call-card";
 import { parseAssistantMessage } from "@/lib/parse-message";
+
+type ToolPart = {
+  type: string;
+  state?: string;
+  input?: { query?: string };
+  output?: unknown;
+  errorText?: string;
+};
 
 function useElapsed(running: boolean | undefined) {
   const startedAt = useRef<number | null>(null);
@@ -32,9 +41,11 @@ function formatElapsed(s: number): string {
 
 export function AssistantMessage({
   text,
+  toolParts,
   streaming,
 }: {
   text: string;
+  toolParts?: ToolPart[];
   streaming?: boolean;
 }) {
   const parsed = useMemo(() => parseAssistantMessage(text), [text]);
@@ -88,17 +99,24 @@ export function AssistantMessage({
           ) : null}
         </div>
 
+        {toolParts?.map((tp, i) => (
+          <SearchWebCard
+            key={i}
+            invocation={tp as Parameters<typeof SearchWebCard>[0]["invocation"]}
+          />
+        ))}
+
         {parsed.body ? (
           <MarkdownBody
             body={parsed.body}
             sources={parsed.sources}
             onScrollToSource={scrollTo}
           />
-        ) : streaming ? (
+        ) : streaming && (!toolParts || toolParts.length === 0) ? (
           <ScanLoader />
-        ) : (
+        ) : !streaming && !parsed.body ? (
           <p className="text-muted-foreground italic text-sm">No response.</p>
-        )}
+        ) : null}
 
         <SourcesSection
           sources={parsed.sources}

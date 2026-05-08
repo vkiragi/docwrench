@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: docwrench-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docwrench
+      POSTGRES_PASSWORD: docwrench
+      POSTGRES_DB: docwrench
+    ports:
+      # 5433 host → 5432 container, to avoid clashing with any local Postgres on 5432
+      - "5433:5432"
+    volumes:
+      - docwrench-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docwrench -d docwrench"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: docwrench-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP — Auth.js posts magic links here
+      - "8025:8025"   # Web UI — open http://localhost:8025 to read them
+
+volumes:
+  docwrench-pg:
